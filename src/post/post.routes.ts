@@ -5,5 +5,6 @@ import { authMiddleware, UserRole } from '../middleware/authMiddleware';
 const router = express.Router();
 
 router.post('/', authMiddleware(UserRole.USER), postController.createPost);
+router.get('/', authMiddleware(UserRole.USER), postController.createPost);
 
 export const postRouter = router;
