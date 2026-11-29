@@ -26,7 +26,10 @@ const createPost = async (req: Request, res: Response) => {
 
 const getAllPost = async (req: Request, res: Response) => {
   try {
-    const result = await postService.getAllPost();
+    const { search } = req.query;
+    const searchString = typeof search === 'string' ? search : undefined;
+    console.log('searchValue:', search);
+    const result = await postService.getAllPost({ search: searchString });
     res.status(201).json({
       message: 'Post Get successfully',
       data: result,
