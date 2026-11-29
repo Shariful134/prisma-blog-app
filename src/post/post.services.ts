@@ -2,7 +2,7 @@ import { Post } from '../../generated/prisma/client';
 import { prisma } from '../lib/prisma';
 
 // Omit is Utility Type
-const creatPost = async (
+const createPost = async (
   data: Omit<Post, 'id' | 'createdAt' | 'updatedAT' | 'authorId'>,
   userId: string,
 ) => {
@@ -15,6 +15,11 @@ const creatPost = async (
   return result;
 };
 
+const getAllPost = async () => {
+  const result = await prisma.post.findMany();
+  return result;
+};
 export const postService = {
-  creatPost,
+  createPost,
+  getAllPost,
 };

@@ -8,7 +8,7 @@ import { auth } from './lib/auth';
 
 app.use(
   cors({
-    origin: process.env.APP_URL || 'http://localhost:3000',
+    origin: process.env.APP_URL || 'http://localhost:4000',
     credentials: true,
   }),
 );

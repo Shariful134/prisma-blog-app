@@ -9,7 +9,7 @@ const createPost = async (req: Request, res: Response) => {
         error: 'Unauthorized',
       });
     }
-    const result = await postService.creatPost(req.body, user.id);
+    const result = await postService.createPost(req.body, user.id);
     res.status(201).json({
       message: 'Post created successfully',
       data: result,
@@ -24,6 +24,21 @@ const createPost = async (req: Request, res: Response) => {
   }
 };
 
+const getAllPost = async (req: Request, res: Response) => {
+  try {
+    const result = await postService.getAllPost();
+    res.status(201).json({
+      message: 'Post Get successfully',
+      data: result,
+    });
+  } catch (err) {
+    res.status(400).json({
+      error: 'Post Get failed',
+      details: err,
+    });
+  }
+};
 export const postController = {
   createPost,
+  getAllPost,
 };
