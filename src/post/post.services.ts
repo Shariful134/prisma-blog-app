@@ -18,14 +18,56 @@ const createPost = async (
 const getAllPost = async (payload: { search: string | undefined }) => {
   const result = await prisma.post.findMany({
     where: {
-      title: {
-        contains: payload.search,
-        mode: 'insensitive',
-      },
+      OR: [
+        {
+          title: {
+            contains: payload.search,
+            mode: 'insensitive',
+          },
+        },
+        {
+          content: {
+            contains: payload.search,
+            mode: 'insensitive',
+          },
+        },
+        {
+          tags: {
+            has: payload.search,
+          },
+        },
+      ],
     },
   });
+
   return result;
 };
+
+// const getAllPost = async (payload: { search: string | undefined }) => {
+//   const getAllPost = async (payload: { search: string | undefined }) => {
+//     const result = await prisma.post.findMany({
+//       where: {
+//         OR: [
+//           {
+//             title: {
+//               contains: payload.search,
+//               mode: 'insensitive',
+//             },
+//           },
+//           {
+//             content: {
+//               contains: payload.search,
+//               mode: 'insensitive',
+//             },
+//           },
+//         ],
+//       },
+//     });
+
+//     return result;
+//   };
+
+// };
 export const postService = {
   createPost,
   getAllPost,
