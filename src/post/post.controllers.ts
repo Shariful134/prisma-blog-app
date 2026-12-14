@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { postService } from './post.services';
+import { PostStatus } from '../../generated/prisma/enums';
 
 const createPost = async (req: Request, res: Response) => {
   try {
@@ -27,9 +28,30 @@ const createPost = async (req: Request, res: Response) => {
 const getAllPost = async (req: Request, res: Response) => {
   try {
     const { search } = req.query;
+    const isFeatured = req.query.isFeatured
+      ? req.query.isFeatured === 'true'
+        ? true
+        : req.query.isFeatured === 'false'
+          ? false
+          : undefined
+      : undefined;
+    //const tags = req.query.tags ? (req.query.tags as string).split(',') : [];
+    const tags =
+      typeof req.query.tags === 'string'
+        ? req.query.tags.split(',').map((tag) => tag.trim())
+        : [];
     const searchString = typeof search === 'string' ? search : undefined;
-    console.log('searchValue:', search);
-    const result = await postService.getAllPost({ search: searchString });
+    const status = req.query.status as PostStatus;
+    const authorId = req.query.authorId as string | undefined;
+
+    const result = await postService.getAllPost({
+      search: searchString,
+      tags,
+      isFeatured,
+      status,
+      authorId,
+    });
+
     res.status(201).json({
       message: 'Post Get successfully',
       data: result,
