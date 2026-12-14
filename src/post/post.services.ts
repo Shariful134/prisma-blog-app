@@ -1,4 +1,5 @@
 import { Post, PostStatus } from '../../generated/prisma/client';
+import { SortOrder } from '../../generated/prisma/internal/prismaNamespace';
 import { PostWhereInput } from '../../generated/prisma/models';
 import { prisma } from '../lib/prisma';
 
@@ -22,12 +23,22 @@ const getAllPost = async ({
   isFeatured,
   status,
   authorId,
+  page,
+  limit,
+  skip,
+  sortOrder,
+  sortBy,
 }: {
   search: string | undefined;
   tags: string[] | [];
   isFeatured: Boolean | undefined;
   status: PostStatus | undefined;
   authorId: string | undefined;
+  page: number;
+  limit: number;
+  skip: number;
+  sortOrder: string | undefined;
+  sortBy: string | undefined;
 }) => {
   const andConditions: PostWhereInput[] = [];
   if (search) {
@@ -73,12 +84,26 @@ const getAllPost = async ({
     andConditions.push({ authorId });
   }
   const result = await prisma.post.findMany({
+    take: limit,
+    skip,
+    where: {
+      AND: andConditions,
+    },
+    orderBy:
+      sortBy && sortOrder
+        ? {
+            [sortBy]: sortOrder,
+          }
+        : { createdAt: 'desc' },
+  });
+  const total = await prisma.post.count({
     where: {
       AND: andConditions,
     },
   });
 
-  return result;
+  const totalPage = Math.ceil(total / limit);
+  return { result, pagination: { total, page, totalPage, limit, skip } };
 };
 
 const getSinglePost = async (id: string) => {

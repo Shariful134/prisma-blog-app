@@ -55,7 +55,7 @@ export const authMiddleware = (...roles: UserRole[]) => {
         });
       }
 
-      console.log('session:', session);
+      // console.log('session:', session);
 
       next();
     } catch (err) {

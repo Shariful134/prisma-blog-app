@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { postService } from './post.services';
 import { PostStatus } from '../../generated/prisma/enums';
+import paginationSorting from '../helpers/paginationSorting';
 
 const createPost = async (req: Request, res: Response) => {
   try {
@@ -44,17 +45,35 @@ const getAllPost = async (req: Request, res: Response) => {
     const status = req.query.status as PostStatus;
     const authorId = req.query.authorId as string | undefined;
 
+    const { page, limit, skip, sortOrder, sortBy } = paginationSorting(
+      req.query,
+    );
+
     const result = await postService.getAllPost({
       search: searchString,
       tags,
       isFeatured,
       status,
       authorId,
+      page,
+      limit,
+      skip,
+      sortOrder,
+      sortBy,
     });
 
+    // let total;
+    // let remain;
+    // if (result.length) {
+    //   total = result.length;
+    // }
+    // if (result.length) {
+    //   remain = Math.max(Number(total) - (skip + result.length), 0);
+    // }
     res.status(201).json({
       message: 'Post Get successfully',
-      data: result,
+      pagination: result.pagination,
+      data: result.result,
     });
   } catch (err) {
     res.status(400).json({
