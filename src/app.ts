@@ -5,6 +5,7 @@ import cors from 'cors';
 
 import { toNodeHandler } from 'better-auth/node';
 import { auth } from './lib/auth';
+import { commentsRouter } from './comment/comment.routes';
 
 app.use(
   cors({
@@ -21,4 +22,5 @@ app.get('/', (req, res) => {
 });
 
 app.use('/post', postRouter);
+app.use('/comments', commentsRouter);
 export default app;

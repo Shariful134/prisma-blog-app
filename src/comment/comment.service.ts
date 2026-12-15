@@ -1,0 +1,39 @@
+import { CommentStatus } from '../../generated/prisma/enums';
+import { prisma } from '../lib/prisma';
+
+export type TComment = {
+  content: string;
+  authorId: string;
+  postId: string;
+  parentId?: string;
+  commentId?: string;
+  status?: CommentStatus;
+  id?: string;
+};
+
+const createComment = async (payload: TComment) => {
+  if (payload.postId) {
+    await prisma.post.findUniqueOrThrow({
+      where: {
+        id: payload.postId,
+      },
+    });
+  }
+  if (payload.parentId) {
+    await prisma.comment.findUniqueOrThrow({
+      where: {
+        id: payload.parentId,
+      },
+    });
+  }
+
+  const result = await prisma.comment.create({
+    data: payload,
+  });
+
+  return result;
+};
+
+export const commentService = {
+  createComment,
+};
