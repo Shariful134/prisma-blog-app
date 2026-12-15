@@ -77,12 +77,29 @@ const getAllPost = async (req: Request, res: Response) => {
     });
   } catch (err) {
     res.status(400).json({
+      error: 'Posts Get failed',
+      details: err,
+    });
+  }
+};
+const getSinglePost = async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const result = await postService.getSinglePost(id as string);
+    res.status(201).json({
+      message: 'Post Get successfully',
+      data: result,
+    });
+  } catch (err) {
+    res.status(400).json({
       error: 'Post Get failed',
       details: err,
     });
   }
 };
+
 export const postController = {
   createPost,
   getAllPost,
+  getSinglePost,
 };
