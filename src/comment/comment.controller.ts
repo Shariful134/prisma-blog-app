@@ -82,22 +82,23 @@ const createComment = async (req: Request, res: Response) => {
 //     });
 //   }
 // };
-// const getSinglePost = async (req: Request, res: Response) => {
-//   try {
-//     const { id } = req.params;
-//     const result = await postService.getSinglePost(id as string);
-//     res.status(201).json({
-//       message: 'Post Get successfully',
-//       data: result,
-//     });
-//   } catch (err) {
-//     res.status(400).json({
-//       error: 'Post Get failed',
-//       details: err,
-//     });
-//   }
-// };
+const getCommentById = async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const result = await commentService.getCommentById(id as string);
+    res.status(201).json({
+      message: 'Comment Get successfully',
+      data: result,
+    });
+  } catch (err) {
+    res.status(400).json({
+      error: 'Comment Get failed',
+      details: err,
+    });
+  }
+};
 
 export const commentController = {
   createComment,
+  getCommentById,
 };

@@ -34,6 +34,24 @@ const createComment = async (payload: TComment) => {
   return result;
 };
 
+const getCommentById = async (id: string) => {
+  const result = await prisma.comment.findUnique({
+    where: {
+      id: id,
+    },
+    include: {
+      post: {
+        select: {
+          id: true,
+          title: true,
+          views: true,
+        },
+      },
+    },
+  });
+  return result;
+};
 export const commentService = {
   createComment,
+  getCommentById,
 };

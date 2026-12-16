@@ -9,4 +9,10 @@ router.post(
   authMiddleware(UserRole.USER),
   commentController.createComment,
 );
+
+router.get(
+  '/:id',
+  authMiddleware(UserRole.USER),
+  commentController.getCommentById,
+);
 export const commentsRouter: Router = router;
