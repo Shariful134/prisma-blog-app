@@ -98,7 +98,28 @@ const getCommentById = async (req: Request, res: Response) => {
   }
 };
 
+const getCommentByAuthorId = async (req: Request, res: Response) => {
+  try {
+    const { authorId } = req.params;
+
+    const result = await commentService.getCommentByAuthorId(
+      authorId as string,
+    );
+
+    res.status(201).json({
+      message: 'Comment Get successfully',
+      data: result,
+    });
+  } catch (err) {
+    res.status(400).json({
+      error: 'Comment Get failed',
+      details: err,
+    });
+  }
+};
+
 export const commentController = {
   createComment,
   getCommentById,
+  getCommentByAuthorId,
 };

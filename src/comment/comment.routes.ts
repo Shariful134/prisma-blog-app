@@ -15,4 +15,11 @@ router.get(
   authMiddleware(UserRole.USER),
   commentController.getCommentById,
 );
+
+router.get(
+  '/author/:authorId',
+  // authMiddleware(UserRole.USER),
+  commentController.getCommentByAuthorId,
+);
+
 export const commentsRouter: Router = router;
