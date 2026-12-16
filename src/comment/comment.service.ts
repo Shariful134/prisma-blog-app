@@ -35,6 +35,14 @@ const createComment = async (payload: TComment) => {
 };
 
 const getCommentById = async (id: string) => {
+  const commentData = await prisma.comment.findFirst({
+    where: {
+      id,
+    },
+  });
+  if (!commentData) {
+    throw new Error('Data is not Found!');
+  }
   const result = await prisma.comment.findUnique({
     where: {
       id: id,
@@ -68,11 +76,38 @@ const getCommentByAuthorId = async (authorId: string) => {
       },
     },
   });
+  if (!result) {
+    throw new Error('Data is not Found!');
+  }
+  console.log('SERVICE :', authorId, result);
 
+  return result;
+};
+
+const deleteComment = async (user: any, id: string) => {
+  const commentData = await prisma.comment.findFirst({
+    where: {
+      id: id,
+      authorId: user.id,
+    },
+
+    select: {
+      id: true,
+    },
+  });
+  if (!commentData) {
+    throw new Error('Data is not Found!');
+  }
+  const result = await prisma.comment.delete({
+    where: {
+      id: commentData.id,
+    },
+  });
   return result;
 };
 export const commentService = {
   createComment,
   getCommentById,
   getCommentByAuthorId,
+  deleteComment,
 };

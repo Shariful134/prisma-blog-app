@@ -90,10 +90,12 @@ const getCommentById = async (req: Request, res: Response) => {
       message: 'Comment Get successfully',
       data: result,
     });
-  } catch (err) {
+  } catch (err: any) {
+    console.log('Error: ', err);
     res.status(400).json({
       error: 'Comment Get failed',
-      details: err,
+      details: err instanceof Error ? err.message : err,
+      err,
     });
   }
 };
@@ -105,6 +107,7 @@ const getCommentByAuthorId = async (req: Request, res: Response) => {
     const result = await commentService.getCommentByAuthorId(
       authorId as string,
     );
+    console.log('COMETS GET RESLT :', authorId, result);
 
     res.status(201).json({
       message: 'Comment Get successfully',
@@ -113,7 +116,28 @@ const getCommentByAuthorId = async (req: Request, res: Response) => {
   } catch (err) {
     res.status(400).json({
       error: 'Comment Get failed',
-      details: err,
+      details: err instanceof Error ? err.message : err,
+      err,
+    });
+  }
+};
+
+const deleteComment = async (req: Request, res: Response) => {
+  try {
+    const user = req.user;
+    const { id } = req.params;
+
+    const result = await commentService.deleteComment(user, id as string);
+
+    res.status(201).json({
+      message: 'Comment Deleted successfully',
+      data: result,
+    });
+  } catch (err) {
+    res.status(400).json({
+      error: 'Comment Delete failed',
+      details: err instanceof Error ? err.message : err,
+      err,
     });
   }
 };
@@ -122,4 +146,5 @@ export const commentController = {
   createComment,
   getCommentById,
   getCommentByAuthorId,
+  deleteComment,
 };

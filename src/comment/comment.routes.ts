@@ -22,4 +22,10 @@ router.get(
   commentController.getCommentByAuthorId,
 );
 
+router.delete(
+  '/delete/:id',
+  authMiddleware(UserRole.USER),
+  commentController.deleteComment,
+);
+
 export const commentsRouter: Router = router;
