@@ -28,4 +28,10 @@ router.delete(
   commentController.deleteComment,
 );
 
+router.patch(
+  '/update/:id',
+  authMiddleware(UserRole.USER),
+  commentController.updateComment,
+);
+
 export const commentsRouter: Router = router;

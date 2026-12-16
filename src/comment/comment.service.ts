@@ -105,9 +105,35 @@ const deleteComment = async (user: any, id: string) => {
   });
   return result;
 };
+
+const updateComment = async (
+  data: { content?: string; status?: CommentStatus; authorId: string },
+  id: string,
+) => {
+  const commentData = await prisma.comment.findFirst({
+    where: {
+      id: id,
+      authorId: data?.authorId,
+    },
+  });
+  if (!commentData) {
+    throw new Error('Data is not Found!');
+  }
+
+  return await prisma.comment.update({
+    where: {
+      id: id,
+    },
+    data: {
+      content: data.content,
+      status: data.status,
+    },
+  });
+};
 export const commentService = {
   createComment,
   getCommentById,
   getCommentByAuthorId,
   deleteComment,
+  updateComment,
 };

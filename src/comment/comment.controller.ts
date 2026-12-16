@@ -142,9 +142,35 @@ const deleteComment = async (req: Request, res: Response) => {
   }
 };
 
+const updateComment = async (req: Request, res: Response) => {
+  try {
+    const user = req.user;
+    const { id } = req.params;
+    if (!user) {
+      return res.status(400).json({
+        error: 'Unauthorized',
+      });
+    }
+    req.body.authorId = user.id;
+    const result = await commentService.updateComment(req.body, id as string);
+    res.status(201).json({
+      message: 'Comment Updated successfully',
+      data: result,
+    });
+  } catch (err) {
+    console.error(err);
+
+    res.status(400).json({
+      error: 'Comment Updated failed',
+      details: err instanceof Error ? err.message : err,
+    });
+  }
+};
+
 export const commentController = {
   createComment,
   getCommentById,
   getCommentByAuthorId,
   deleteComment,
+  updateComment,
 };
