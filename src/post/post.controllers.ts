@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { postService } from './post.services';
 import { PostStatus } from '../../generated/prisma/enums';
 import paginationSorting from '../helpers/paginationSorting';
+import { UserRole } from '../middleware/authMiddleware';
 
 const createPost = async (req: Request, res: Response) => {
   try {
@@ -95,7 +96,6 @@ const getMyPost = async (req: Request, res: Response) => {
     const user = req.user;
     req.body = req.user;
 
-    console.log('USEr:', req.body);
     const result = await postService.getMyPost(user?.id as string);
     res.status(201).json({
       message: 'Post Get successfully',
@@ -109,9 +109,35 @@ const getMyPost = async (req: Request, res: Response) => {
   }
 };
 
+const updatePost = async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const user = req.user;
+    const isAdmin = user?.role === UserRole.ADMIN;
+    // console.log('payload: ', id, req.body, user?.id as string);
+
+    const result = await postService.updatePost(
+      req.body,
+      id as string,
+      user?.id as string,
+      isAdmin as boolean,
+    );
+    res.status(201).json({
+      message: 'Updated Post successfully',
+      data: result,
+    });
+  } catch (err) {
+    res.status(400).json({
+      error: 'Post Updated failed',
+      details: err instanceof Error ? err.message : err,
+    });
+  }
+};
+
 export const postController = {
   createPost,
   getAllPost,
   getSinglePost,
   getMyPost,
+  updatePost,
 };

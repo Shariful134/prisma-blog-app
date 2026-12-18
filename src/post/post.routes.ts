@@ -25,4 +25,10 @@ router.get(
   postController.getSinglePost,
 );
 
+router.patch(
+  '/update/:id',
+  authMiddleware(UserRole.USER, UserRole.ADMIN),
+  postController.updatePost,
+);
+
 export const postRouter = router;

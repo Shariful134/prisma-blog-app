@@ -3,6 +3,12 @@ import { SortOrder } from '../../generated/prisma/internal/prismaNamespace';
 import { PostWhereInput } from '../../generated/prisma/models';
 import { prisma } from '../lib/prisma';
 
+type PostType = {
+  content?: string;
+  title: string;
+  tags?: string[];
+  isFeatured?: boolean;
+};
 // Omit is Utility Type
 const createPost = async (
   data: Omit<Post, 'id' | 'createdAt' | 'updatedAT' | 'authorId'>,
@@ -230,9 +236,43 @@ const getMyPost = async (authorId: string) => {
   return { result, total };
 };
 
+const updatePost = async (
+  payload: PostType,
+  id: string,
+  authorId: string,
+  isAdmin: boolean,
+) => {
+  const postData = await prisma.post.findFirstOrThrow({
+    where: {
+      id,
+    },
+    select: {
+      id: true,
+      authorId: true,
+    },
+  });
+
+  if (!isAdmin && postData.authorId !== authorId) {
+    throw new Error('You are not authorized');
+  }
+  if (!isAdmin) {
+    delete payload.isFeatured;
+  }
+
+  const result = await prisma.post.update({
+    where: {
+      id,
+    },
+    data: payload,
+  });
+
+  return result;
+};
+
 export const postService = {
   createPost,
   getAllPost,
   getSinglePost,
   getMyPost,
+  updatePost,
 };
