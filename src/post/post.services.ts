@@ -163,33 +163,76 @@ const getSinglePost = async (id: string) => {
   return result;
 };
 
-// const getAllPost = async (payload: { search: string | undefined }) => {
-//   const getAllPost = async (payload: { search: string | undefined }) => {
-//     const result = await prisma.post.findMany({
-//       where: {
-//         OR: [
-//           {
-//             title: {
-//               contains: payload.search,
-//               mode: 'insensitive',
-//             },
-//           },
-//           {
-//             content: {
-//               contains: payload.search,
-//               mode: 'insensitive',
-//             },
-//           },
-//         ],
-//       },
-//     });
+const getMyPost = async (authorId: string) => {
+  await prisma.user.findFirstOrThrow({
+    where: {
+      authorId,
+      status: 'ACTIVE',
+    },
+    select: {
+      id: true,
+    },
+  });
 
-//     return result;
-//   };
+  const result = await prisma.post.findMany({
+    where: {
+      authorId: authorId,
+    },
+    include: {
+      comments: {
+        where: {
+          parentId: null,
+          status: CommentStatus.APPROVED,
+        },
+        orderBy: {
+          createdAt: 'desc',
+        },
+        include: {
+          replies: {
+            where: {
+              status: CommentStatus.APPROVED,
+            },
+            orderBy: {
+              createdAt: 'asc',
+            },
+            include: {
+              replies: {
+                where: {
+                  status: CommentStatus.APPROVED,
+                },
+                orderBy: {
+                  createdAt: 'asc',
+                },
+              },
+            },
+          },
+        },
+      },
+      _count: {
+        select: {
+          comments: true,
+        },
+      },
+    },
+    orderBy: {
+      createdAt: 'desc',
+    },
+  });
+  if (result?.length === 0) {
+    throw new Error('Post is not Found!');
+  }
 
-// };
+  const total = await prisma.post.count({
+    where: {
+      authorId,
+    },
+  });
+  return { result, total };
+};
+
 export const postService = {
   createPost,
   getAllPost,
   getSinglePost,
+  getMyPost,
 };

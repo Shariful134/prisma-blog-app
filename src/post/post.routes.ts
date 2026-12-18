@@ -4,8 +4,25 @@ import { authMiddleware, UserRole } from '../middleware/authMiddleware';
 
 const router = express.Router();
 
-router.post('/', authMiddleware(UserRole.USER), postController.createPost);
-router.get('/', authMiddleware(UserRole.USER), postController.getAllPost);
-router.get('/:id', authMiddleware(UserRole.USER), postController.getSinglePost);
+router.post(
+  '/',
+  authMiddleware(UserRole.USER, UserRole.ADMIN),
+  postController.createPost,
+);
+router.get(
+  '/',
+  authMiddleware(UserRole.USER, UserRole.ADMIN),
+  postController.getAllPost,
+);
+router.get(
+  '/my-post',
+  authMiddleware(UserRole.USER, UserRole.ADMIN),
+  postController.getMyPost,
+);
+router.get(
+  '/:id',
+  authMiddleware(UserRole.USER, UserRole.ADMIN),
+  postController.getSinglePost,
+);
 
 export const postRouter = router;

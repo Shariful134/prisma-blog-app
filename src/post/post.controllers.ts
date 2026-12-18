@@ -62,14 +62,6 @@ const getAllPost = async (req: Request, res: Response) => {
       sortBy,
     });
 
-    // let total;
-    // let remain;
-    // if (result.length) {
-    //   total = result.length;
-    // }
-    // if (result.length) {
-    //   remain = Math.max(Number(total) - (skip + result.length), 0);
-    // }
     res.status(201).json({
       message: 'Post Get successfully',
       pagination: result.pagination,
@@ -78,7 +70,7 @@ const getAllPost = async (req: Request, res: Response) => {
   } catch (err) {
     res.status(400).json({
       error: 'Posts Get failed',
-      details: err,
+      details: err instanceof Error ? err.message : err,
     });
   }
 };
@@ -93,7 +85,26 @@ const getSinglePost = async (req: Request, res: Response) => {
   } catch (err) {
     res.status(400).json({
       error: 'Post Get failed',
-      details: err,
+      details: err instanceof Error ? err.message : err,
+    });
+  }
+};
+
+const getMyPost = async (req: Request, res: Response) => {
+  try {
+    const user = req.user;
+    req.body = req.user;
+
+    console.log('USEr:', req.body);
+    const result = await postService.getMyPost(user?.id as string);
+    res.status(201).json({
+      message: 'Post Get successfully',
+      data: result,
+    });
+  } catch (err) {
+    res.status(400).json({
+      error: 'Post Get failed',
+      details: err instanceof Error ? err.message : err,
     });
   }
 };
@@ -102,4 +113,5 @@ export const postController = {
   createPost,
   getAllPost,
   getSinglePost,
+  getMyPost,
 };
