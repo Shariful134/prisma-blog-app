@@ -130,10 +130,25 @@ const updateComment = async (
     },
   });
 };
+const moderateComment = async (id: string, data: { status: CommentStatus }) => {
+  const commentData = await prisma.comment.findUniqueOrThrow({
+    where: {
+      id,
+    },
+  });
+  const result = await prisma.comment.update({
+    where: {
+      id,
+    },
+    data,
+  });
+  return result;
+};
 export const commentService = {
   createComment,
   getCommentById,
   getCommentByAuthorId,
   deleteComment,
   updateComment,
+  moderateComment,
 };

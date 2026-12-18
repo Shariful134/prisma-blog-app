@@ -167,10 +167,30 @@ const updateComment = async (req: Request, res: Response) => {
   }
 };
 
+const moderateComment = async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+
+    const result = await commentService.moderateComment(id as string, req.body);
+    res.status(201).json({
+      message: 'Comment Updated successfully',
+      data: result,
+    });
+  } catch (err) {
+    console.error(err);
+
+    res.status(400).json({
+      error: 'Comment Updated failed',
+      details: err instanceof Error ? err.message : err,
+    });
+  }
+};
+
 export const commentController = {
   createComment,
   getCommentById,
   getCommentByAuthorId,
   deleteComment,
   updateComment,
+  moderateComment,
 };

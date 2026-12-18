@@ -12,7 +12,7 @@ router.post(
 
 router.get(
   '/:id',
-  authMiddleware(UserRole.USER),
+  // authMiddleware(UserRole.USER),
   commentController.getCommentById,
 );
 
@@ -32,6 +32,12 @@ router.patch(
   '/update/:id',
   authMiddleware(UserRole.USER),
   commentController.updateComment,
+);
+
+router.patch(
+  '/updateStatus/:id',
+  authMiddleware(UserRole.ADMIN),
+  commentController.moderateComment,
 );
 
 export const commentsRouter: Router = router;
