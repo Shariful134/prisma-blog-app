@@ -1,10 +1,10 @@
-import { Request, Response } from 'express';
+import { NextFunction, Request, Response } from 'express';
 import { postService } from './post.services';
 import { PostStatus } from '../../generated/prisma/enums';
 import paginationSorting from '../helpers/paginationSorting';
 import { UserRole } from '../middleware/authMiddleware';
 
-const createPost = async (req: Request, res: Response) => {
+const createPost = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const user = req.user;
     if (!user) {
@@ -18,16 +18,11 @@ const createPost = async (req: Request, res: Response) => {
       data: result,
     });
   } catch (err) {
-    console.error(err);
-
-    res.status(400).json({
-      error: 'Post creation failed',
-      details: err instanceof Error ? err.message : err,
-    });
+    next(err);
   }
 };
 
-const getAllPost = async (req: Request, res: Response) => {
+const getAllPost = async (req: Request, res: Response, next: NextFunction) => {
   try {
     // const user = req.user;
     // console.log('User Data: ,', user);
@@ -71,13 +66,14 @@ const getAllPost = async (req: Request, res: Response) => {
       data: result.result,
     });
   } catch (err) {
-    res.status(400).json({
-      error: 'Posts Get failed',
-      details: err instanceof Error ? err.message : err,
-    });
+    next(err);
   }
 };
-const getSinglePost = async (req: Request, res: Response) => {
+const getSinglePost = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
   try {
     const { id } = req.params;
     const result = await postService.getSinglePost(id as string);
@@ -86,14 +82,11 @@ const getSinglePost = async (req: Request, res: Response) => {
       data: result,
     });
   } catch (err) {
-    res.status(400).json({
-      error: 'Post Get failed',
-      details: err instanceof Error ? err.message : err,
-    });
+    next(err);
   }
 };
 
-const getMyPost = async (req: Request, res: Response) => {
+const getMyPost = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const user = req.user;
     req.body = req.user;
@@ -104,14 +97,11 @@ const getMyPost = async (req: Request, res: Response) => {
       data: result,
     });
   } catch (err) {
-    res.status(400).json({
-      error: 'Post Get failed',
-      details: err instanceof Error ? err.message : err,
-    });
+    next(err);
   }
 };
 
-const updatePost = async (req: Request, res: Response) => {
+const updatePost = async (req: Request, res: Response, ,next: NextFunction) => {
   try {
     const { id } = req.params;
     const user = req.user;
@@ -129,14 +119,11 @@ const updatePost = async (req: Request, res: Response) => {
       data: result,
     });
   } catch (err) {
-    res.status(400).json({
-      error: 'Post Updated failed',
-      details: err instanceof Error ? err.message : err,
-    });
+    next(err)
   }
 };
 
-const deletePost = async (req: Request, res: Response) => {
+const deletePost = async (req: Request, res: Response ,next: NextFunction) => {
   try {
     const { id } = req.params;
     const user = req.user;
@@ -153,14 +140,11 @@ const deletePost = async (req: Request, res: Response) => {
       data: result,
     });
   } catch (err) {
-    res.status(400).json({
-      error: 'Post Deleted failed',
-      details: err instanceof Error ? err.message : err,
-    });
+   next(err)
   }
 };
 
-const statsPost = async (req: Request, res: Response) => {
+const statsPost = async (req: Request, res: Response,next: NextFunction) => {
   try {
     // const { id } = req.params;
     const user = req.user;
@@ -173,10 +157,7 @@ const statsPost = async (req: Request, res: Response) => {
       data: result,
     });
   } catch (err) {
-    res.status(400).json({
-      error: 'Post Statistic failed',
-      details: err instanceof Error ? err.message : err,
-    });
+    next(err)
   }
 };
 
