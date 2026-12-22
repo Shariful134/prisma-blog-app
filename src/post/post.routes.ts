@@ -31,4 +31,10 @@ router.patch(
   postController.updatePost,
 );
 
+router.delete(
+  '/delete/:id',
+  authMiddleware(UserRole.USER, UserRole.ADMIN),
+  postController.deletePost,
+);
+
 export const postRouter = router;

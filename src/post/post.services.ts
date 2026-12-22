@@ -269,10 +269,34 @@ const updatePost = async (
   return result;
 };
 
+const deletePost = async (id: string, authorId: string, isAdmin: boolean) => {
+  const postData = await prisma.post.findFirstOrThrow({
+    where: {
+      id,
+    },
+    select: {
+      authorId: true,
+    },
+  });
+
+  if (!isAdmin && postData.authorId !== authorId) {
+    throw new Error('You are not authorized');
+  }
+
+  const result = await prisma.post.delete({
+    where: {
+      id,
+    },
+  });
+
+  return result;
+};
+
 export const postService = {
   createPost,
   getAllPost,
   getSinglePost,
   getMyPost,
   updatePost,
+  deletePost,
 };

@@ -29,6 +29,8 @@ const createPost = async (req: Request, res: Response) => {
 
 const getAllPost = async (req: Request, res: Response) => {
   try {
+    // const user = req.user;
+    // console.log('User Data: ,', user);
     const { search } = req.query;
     const isFeatured = req.query.isFeatured
       ? req.query.isFeatured === 'true'
@@ -134,10 +136,35 @@ const updatePost = async (req: Request, res: Response) => {
   }
 };
 
+const deletePost = async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const user = req.user;
+    console.log('User Data: ,', user);
+    const isAdmin = user?.role === UserRole.ADMIN;
+
+    const result = await postService.deletePost(
+      id as string,
+      user?.id as string,
+      isAdmin as boolean,
+    );
+    res.status(201).json({
+      message: 'Deleted Post successfully',
+      data: result,
+    });
+  } catch (err) {
+    res.status(400).json({
+      error: 'Post Deleted failed',
+      details: err instanceof Error ? err.message : err,
+    });
+  }
+};
+
 export const postController = {
   createPost,
   getAllPost,
   getSinglePost,
   getMyPost,
   updatePost,
+  deletePost,
 };
