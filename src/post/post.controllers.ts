@@ -160,6 +160,26 @@ const deletePost = async (req: Request, res: Response) => {
   }
 };
 
+const statsPost = async (req: Request, res: Response) => {
+  try {
+    // const { id } = req.params;
+    const user = req.user;
+    // console.log('User Data: ,', user);
+    const isAdmin = user?.role === UserRole.ADMIN;
+
+    const result = await postService.statsPost(isAdmin);
+    res.status(201).json({
+      message: 'Statistic Post successfully',
+      data: result,
+    });
+  } catch (err) {
+    res.status(400).json({
+      error: 'Post Statistic failed',
+      details: err instanceof Error ? err.message : err,
+    });
+  }
+};
+
 export const postController = {
   createPost,
   getAllPost,
@@ -167,4 +187,5 @@ export const postController = {
   getMyPost,
   updatePost,
   deletePost,
+  statsPost,
 };

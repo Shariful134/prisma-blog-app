@@ -14,6 +14,9 @@ router.get(
   authMiddleware(UserRole.USER, UserRole.ADMIN),
   postController.getAllPost,
 );
+
+router.get('/stats/', authMiddleware(UserRole.ADMIN), postController.statsPost);
+
 router.get(
   '/my-post',
   authMiddleware(UserRole.USER, UserRole.ADMIN),
@@ -29,6 +32,12 @@ router.patch(
   '/update/:id',
   authMiddleware(UserRole.USER, UserRole.ADMIN),
   postController.updatePost,
+);
+
+router.delete(
+  '/delete/:id',
+  authMiddleware(UserRole.USER, UserRole.ADMIN),
+  postController.deletePost,
 );
 
 router.delete(

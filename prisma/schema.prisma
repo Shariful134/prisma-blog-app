@@ -56,7 +56,7 @@ model Comment {
 enum PostStatus {
   DRAFT
   PUBLISHED
-  ARChIVED
+  ARCHIVED
 }
 
 enum CommentStatus {

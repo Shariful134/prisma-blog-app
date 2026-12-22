@@ -292,6 +292,68 @@ const deletePost = async (id: string, authorId: string, isAdmin: boolean) => {
   return result;
 };
 
+const statsPost = async (isAdmin: boolean) => {
+  if (!isAdmin) {
+    throw new Error('You are not authorized');
+  }
+  return await prisma.$transaction(async (tx) => {
+    const [
+      totalPost,
+      draftPost,
+      totalAchievedPost,
+      totalPublishedPost,
+      totalComment,
+      commentStatus,
+      totalUser,
+      admin,
+      totalUserCount,
+      totalViews,
+    ] = await Promise.all([
+      await tx.post.count({}),
+      await tx.post.count({
+        where: {
+          status: PostStatus.PUBLISHED,
+        },
+      }),
+
+      await tx.post.count({
+        where: {
+          status: PostStatus.DRAFT,
+        },
+      }),
+      await tx.post.count({
+        where: {
+          status: PostStatus.ARCHIVED,
+        },
+      }),
+      await tx.comment.count({}),
+      await tx.comment.count({
+        where: {
+          status: CommentStatus.APPROVED,
+        },
+      }),
+      await tx.user.count({}),
+      await tx.user.count({ where: { role: 'ADMIN' } }),
+      await tx.user.count({ where: { role: 'USER' } }),
+      await tx.post.aggregate({
+        _sum: { views: true },
+      }),
+    ]);
+
+    return {
+      totalPost,
+      draftPost,
+      totalAchievedPost,
+      totalPublishedPost,
+      totalComment,
+      commentStatus,
+      totalUser,
+      admin,
+      totalUserCount,
+      totalViews: totalViews._sum.views,
+    };
+  });
+};
 export const postService = {
   createPost,
   getAllPost,
@@ -299,4 +361,5 @@ export const postService = {
   getMyPost,
   updatePost,
   deletePost,
+  statsPost,
 };
