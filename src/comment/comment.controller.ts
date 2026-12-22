@@ -107,7 +107,7 @@ const getCommentByAuthorId = async (req: Request, res: Response) => {
     const result = await commentService.getCommentByAuthorId(
       authorId as string,
     );
-    console.log('COMETS GET RESLT :', authorId, result);
+    console.log('COMETS GET REST :', authorId, result);
 
     res.status(201).json({
       message: 'Comment Get successfully',

@@ -101,7 +101,7 @@ const getMyPost = async (req: Request, res: Response, next: NextFunction) => {
   }
 };
 
-const updatePost = async (req: Request, res: Response, ,next: NextFunction) => {
+const updatePost = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { id } = req.params;
     const user = req.user;
@@ -119,11 +119,11 @@ const updatePost = async (req: Request, res: Response, ,next: NextFunction) => {
       data: result,
     });
   } catch (err) {
-    next(err)
+    next(err);
   }
 };
 
-const deletePost = async (req: Request, res: Response ,next: NextFunction) => {
+const deletePost = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { id } = req.params;
     const user = req.user;
@@ -140,11 +140,11 @@ const deletePost = async (req: Request, res: Response ,next: NextFunction) => {
       data: result,
     });
   } catch (err) {
-   next(err)
+    next(err);
   }
 };
 
-const statsPost = async (req: Request, res: Response,next: NextFunction) => {
+const statsPost = async (req: Request, res: Response, next: NextFunction) => {
   try {
     // const { id } = req.params;
     const user = req.user;
@@ -157,7 +157,7 @@ const statsPost = async (req: Request, res: Response,next: NextFunction) => {
       data: result,
     });
   } catch (err) {
-    next(err)
+    next(err);
   }
 };
 
