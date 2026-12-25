@@ -25,6 +25,17 @@ function errorHandler(
       statusCode = 400;
       errorMessage = 'Foreign key constraint failed';
     }
+  } else if (err instanceof Prisma.PrismaClientUnknownRequestError) {
+    statusCode = 500;
+    errorMessage = 'Error occurred during query execution';
+  } else if (err instanceof Prisma.PrismaClientInitializationError) {
+    if (err.errorCode === 'P1000') {
+      statusCode = 401;
+      errorMessage = 'Authentication Failed please check your Credentials!';
+    } else if (err.errorCode === 'P1001') {
+      statusCode = 400;
+      errorMessage = 'Can not reach database server';
+    }
   }
 
   if (res.headersSent) {

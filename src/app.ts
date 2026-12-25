@@ -1,12 +1,13 @@
 import express from 'express';
 import { postRouter } from './post/post.routes';
-const app = express();
-import cors from 'cors';
-
 import { toNodeHandler } from 'better-auth/node';
 import { auth } from './lib/auth';
 import { commentsRouter } from './comment/comment.routes';
 import errorHandler from './middleware/globalErrorHandler';
+import { notFound } from './middleware/notFound';
+import cors from 'cors';
+
+const app = express();
 
 app.use(
   cors({
@@ -26,4 +27,7 @@ app.use('/post', postRouter);
 app.use('/comments', commentsRouter);
 
 app.use(errorHandler);
+
+app.use(notFound);
+
 export default app;
